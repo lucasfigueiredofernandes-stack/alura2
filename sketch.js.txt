@@ -1,0 +1,89 @@
+let carro, linhaChegada, inimigos = [];
+let venceu = false;
+let perdeu = false;
+let mensagem = "";
+
+function setup() {
+  let canvas = createCanvas(500, 400);
+  canvas.parent("game-container");
+
+  carro = createVector(50, height / 2);
+  linhaChegada = { x: 470, y: 0, w: 20, h: height };
+
+  inimigos.push({ x: 200, y: 50, w: 30, h: 50, dir: 3 });
+  inimigos.push({ x: 300, y: 250, w: 30, h: 50, dir: -3 });
+  inimigos.push({ x: 400, y: 100, w: 30, h: 50, dir: 2 });
+}
+
+function draw() {
+  background(100, 180, 100);
+
+  // Estrada
+  fill(50);
+  rect(0, 0, width, height);
+
+  // Faixas
+  stroke(255, 255, 0);
+  strokeWeight(4);
+  for (let i = 0; i < height; i += 40) {
+    line(width / 2, i, width / 2, i + 20);
+  }
+  noStroke();
+
+  // Linha de chegada
+  fill(255);
+  rect(linhaChegada.x, linhaChegada.y, linhaChegada.w, linhaChegada.h);
+
+  // Carro do jogador
+  fill(0, 0, 255);
+  rect(carro.x, carro.y, 30, 50);
+
+  // Inimigos
+  fill(255, 0, 0);
+  for (let e of inimigos) {
+    rect(e.x, e.y, e.w, e.h);
+    e.y += e.dir;
+    if (e.y < 0 || e.y + e.h > height) e.dir *= -1;
+
+    if (colide(carro, e) && !perdeu && !venceu) {
+      perdeu = true;
+      mensagem = "💥 Você bateu!";
+    }
+  }
+
+  // Vitória
+  if (!venceu && !perdeu && carro.x + 30 > linhaChegada.x) {
+    venceu = true;
+    mensagem = "🏆 Você venceu a corrida!";
+  }
+
+  // Fim do jogo
+  if (perdeu || venceu) {
+    noLoop();
+    fill(perdeu ? color(255, 0, 0) : color(0, 255, 0));
+    textSize(24);
+    textAlign(CENTER, CENTER);
+    text(mensagem, width / 2, height / 2);
+  }
+}
+
+function keyPressed() {
+  if (venceu || perdeu) return;
+
+  if (keyCode === LEFT_ARROW) carro.x -= 10;
+  else if (keyCode === RIGHT_ARROW) carro.x += 10;
+  else if (keyCode === UP_ARROW) carro.y -= 10;
+  else if (keyCode === DOWN_ARROW) carro.y += 10;
+
+  carro.x = constrain(carro.x, 0, width - 30);
+  carro.y = constrain(carro.y, 0, height - 50);
+}
+
+function colide(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + 30 > b.x &&
+    a.y < b.y + b.h &&
+    a.y + 50 > b.y
+  );
+}
